@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LeetCode Prep &mdash; Blind 75 / Grind 75</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e2e2e2;
+    --row-hover: #f5f5f7;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --chip-blind: #ede9fe;
+    --chip-blind-fg: #5b21b6;
+    --chip-grind: #dcfce7;
+    --chip-grind-fg: #166534;
+    --input-bg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15161a;
+      --fg: #e7e7ea;
+      --muted: #9aa0a6;
+      --border: #2d2f36;
+      --row-hover: #1d1f26;
+      --accent: #60a5fa;
+      --accent-bg: #15213b;
+      --chip-blind: #2e1065;
+      --chip-blind-fg: #d8b4fe;
+      --chip-grind: #052e1b;
+      --chip-grind-fg: #86efac;
+      --input-bg: #1c1e24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.5rem 3rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
+  .sub a { color: var(--accent); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .controls input[type="search"] {
+    flex: 1 1 220px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--fg);
+    font-size: 0.95rem;
+  }
+  .controls select {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--fg);
+    font-size: 0.9rem;
+  }
+  .count { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  thead th {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 2px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--fg); }
+  thead th .arrow { font-size: 0.75em; opacity: 0.6; margin-left: 0.2em; }
+  tbody td {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: var(--row-hover); }
+  .chip {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .chip.blind { background: var(--chip-blind); color: var(--chip-blind-fg); }
+  .chip.grind { background: var(--chip-grind); color: var(--chip-grind-fg); }
+  .dash { color: var(--muted); }
+  .cat { color: var(--muted); font-size: 0.85rem; }
+  .premium { font-size: 0.75em; margin-left: 0.3em; }
+  .empty { padding: 2rem; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Blind 75 &times; Grind 75</h1>
+  <p class="sub">Filterable index of all 110 unique problems across both lists. See
+    <a href="README.md">README.md</a> for the full write-up. Click a chip to open that
+    problem's local file.</p>
+
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search problem title&hellip;">
+    <select id="listFilter">
+      <option value="all">All lists</option>
+      <option value="both">In both</option>
+      <option value="blind">Blind 75 only</option>
+      <option value="grind">Grind 75 only</option>
+    </select>
+    <select id="categoryFilter">
+      <option value="all">All categories</option>
+    </select>
+  </div>
+
+  <div class="count" id="count"></div>
+
+  <table id="table">
+    <thead>
+      <tr>
+        <th data-key="title">Problem <span class="arrow"></span></th>
+        <th data-key="category">Category <span class="arrow"></span></th>
+        <th data-key="blindOrder">Blind 75 <span class="arrow"></span></th>
+        <th data-key="grindOrder">Grind 75 <span class="arrow"></span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none;">No problems match these filters.</div>
+</div>
+
+<script>
+const ROWS = [{"title":"Two Sum","slug":"two-sum","category":"Array","blind":{"order":1,"link":"blind75/01-two-sum.md","premium":false},"grind":{"order":1,"link":"grind75/01-two-sum.md","week":1}},{"title":"Best Time to Buy and Sell Stock","slug":"best-time-to-buy-and-sell-stock","category":"Array","blind":{"order":2,"link":"blind75/02-best-time-to-buy-and-sell-stock.md","premium":false},"grind":{"order":4,"link":"grind75/04-best-time-to-buy-and-sell-stock.md","week":1}},{"title":"Contains Duplicate","slug":"contains-duplicate","category":"Array","blind":{"order":3,"link":"blind75/03-contains-duplicate.md","premium":false},"grind":{"order":24,"link":"grind75/24-contains-duplicate.md","week":2}},{"title":"Product of Array Except Self","slug":"product-of-array-except-self","category":"Array","blind":{"order":4,"link":"blind75/04-product-of-array-except-self.md","premium":false},"grind":{"order":37,"link":"grind75/37-product-of-array-except-self.md","week":4}},{"title":"Maximum Subarray","slug":"maximum-subarray","category":"Array","blind":{"order":5,"link":"blind75/05-maximum-subarray.md","premium":false},"grind":{"order":25,"link":"grind75/25-maximum-subarray.md","week":2}},{"title":"Search in Rotated Sorted Array","slug":"search-in-rotated-sorted-array","category":"Array","blind":{"order":8,"link":"blind75/08-search-in-rotated-sorted-array.md","premium":false},"grind":{"order":42,"link":"grind75/42-search-in-rotated-sorted-array.md","week":5}},{"title":"3Sum","slug":"3sum","category":"Array","blind":{"order":9,"link":"blind75/09-3sum.md","premium":false},"grind":{"order":30,"link":"grind75/30-3sum.md","week":3}},{"title":"Container With Most Water","slug":"container-with-most-water","category":"Array","blind":{"order":10,"link":"blind75/10-container-with-most-water.md","premium":false},"grind":{"order":59,"link":"grind75/59-container-with-most-water.md","week":7}},{"title":"Climbing Stairs","slug":"climbing-stairs","category":"Dynamic Programming","blind":{"order":16,"link":"blind75/16-climbing-stairs.md","premium":false},"grind":{"order":16,"link":"grind75/16-climbing-stairs.md","week":2}},{"title":"Coin Change","slug":"coin-change","category":"Dynamic Programming","blind":{"order":17,"link":"blind75/17-coin-change.md","premium":false},"grind":{"order":36,"link":"grind75/36-coin-change.md","week":4}},{"title":"Word Break","slug":"word-break","category":"Dynamic Programming","blind":{"order":20,"link":"blind75/20-word-break.md","premium":false},"grind":{"order":50,"link":"grind75/50-word-break.md","week":6}},{"title":"Combination Sum","slug":"combination-sum","category":"Dynamic Programming","blind":{"order":21,"link":"blind75/21-combination-sum.md","premium":false},"grind":{"order":43,"link":"grind75/43-combination-sum.md","week":5}},{"title":"Unique Paths","slug":"unique-paths","category":"Dynamic Programming","blind":{"order":25,"link":"blind75/25-unique-paths.md","premium":false},"grind":{"order":57,"link":"grind75/57-unique-paths.md","week":6}},{"title":"Clone Graph","slug":"clone-graph","category":"Graph","blind":{"order":27,"link":"blind75/27-clone-graph.md","premium":false},"grind":{"order":32,"link":"grind75/32-clone-graph.md","week":3}},{"title":"Course Schedule","slug":"course-schedule","category":"Graph","blind":{"order":28,"link":"blind75/28-course-schedule.md","premium":false},"grind":{"order":34,"link":"grind75/34-course-schedule.md","week":4}},{"title":"Number of Islands","slug":"number-of-islands","category":"Graph","blind":{"order":30,"link":"blind75/30-number-of-islands.md","premium":false},"grind":{"order":40,"link":"grind75/40-number-of-islands.md","week":4}},{"title":"Insert Interval","slug":"insert-interval","category":"Interval","blind":{"order":35,"link":"blind75/35-insert-interval.md","premium":false},"grind":{"order":26,"link":"grind75/26-insert-interval.md","week":3}},{"title":"Merge Intervals","slug":"merge-intervals","category":"Interval","blind":{"order":36,"link":"blind75/36-merge-intervals.md","premium":false},"grind":{"order":45,"link":"grind75/45-merge-intervals.md","week":5}},{"title":"Reverse Linked List","slug":"reverse-linked-list","category":"Linked List","blind":{"order":40,"link":"blind75/40-reverse-linked-list.md","premium":false},"grind":{"order":18,"link":"grind75/18-reverse-linked-list.md","week":2}},{"title":"Linked List Cycle","slug":"linked-list-cycle","category":"Linked List","blind":{"order":41,"link":"blind75/41-linked-list-cycle.md","premium":false},"grind":{"order":12,"link":"grind75/12-linked-list-cycle.md","week":1}},{"title":"Merge Two Sorted Lists","slug":"merge-two-sorted-lists","category":"Linked List","blind":{"order":42,"link":"blind75/42-merge-two-sorted-lists.md","premium":false},"grind":{"order":3,"link":"grind75/03-merge-two-sorted-lists.md","week":1}},{"title":"Merge k Sorted Lists","slug":"merge-k-sorted-lists","category":"Linked List","blind":{"order":43,"link":"blind75/43-merge-k-sorted-lists.md","premium":false},"grind":{"order":74,"link":"grind75/74-merge-k-sorted-lists.md","week":8}},{"title":"Spiral Matrix","slug":"spiral-matrix","category":"Matrix","blind":{"order":47,"link":"blind75/47-spiral-matrix.md","premium":false},"grind":{"order":53,"link":"grind75/53-spiral-matrix.md","week":6}},{"title":"Word Search","slug":"word-search","category":"Matrix","blind":{"order":49,"link":"blind75/49-word-search.md","premium":false},"grind":{"order":61,"link":"grind75/61-word-search.md","week":7}},{"title":"Longest Substring Without Repeating Characters","slug":"longest-substring-without-repeating-characters","category":"String","blind":{"order":50,"link":"blind75/50-longest-substring-without-repeating-characters.md","premium":false},"grind":{"order":29,"link":"grind75/29-longest-substring-without-repeating-characters.md","week":3}},{"title":"Minimum Window Substring","slug":"minimum-window-substring","category":"String","blind":{"order":52,"link":"blind75/52-minimum-window-substring.md","premium":false},"grind":{"order":67,"link":"grind75/67-minimum-window-substring.md","week":8}},{"title":"Valid Anagram","slug":"valid-anagram","category":"String","blind":{"order":53,"link":"blind75/53-valid-anagram.md","premium":false},"grind":{"order":7,"link":"grind75/07-valid-anagram.md","week":1}},{"title":"Valid Parentheses","slug":"valid-parentheses","category":"String","blind":{"order":55,"link":"blind75/55-valid-parentheses.md","premium":false},"grind":{"order":2,"link":"grind75/02-valid-parentheses.md","week":1}},{"title":"Valid Palindrome","slug":"valid-palindrome","category":"String","blind":{"order":56,"link":"blind75/56-valid-palindrome.md","premium":false},"grind":{"order":5,"link":"grind75/05-valid-palindrome.md","week":1}},{"title":"Longest Palindromic Substring","slug":"longest-palindromic-substring","category":"String","blind":{"order":57,"link":"blind75/57-longest-palindromic-substring.md","premium":false},"grind":{"order":56,"link":"grind75/56-longest-palindromic-substring.md","week":6}},{"title":"Maximum Depth of Binary Tree","slug":"maximum-depth-of-binary-tree","category":"Tree","blind":{"order":60,"link":"blind75/60-maximum-depth-of-binary-tree.md","premium":false},"grind":{"order":23,"link":"grind75/23-maximum-depth-of-binary-tree.md","week":2}},{"title":"Invert Binary Tree","slug":"invert-binary-tree","category":"Tree","blind":{"order":62,"link":"blind75/62-invert-binary-tree.md","premium":false},"grind":{"order":6,"link":"grind75/06-invert-binary-tree.md","week":1}},{"title":"Binary Tree Level Order Traversal","slug":"binary-tree-level-order-traversal","category":"Tree","blind":{"order":64,"link":"blind75/64-binary-tree-level-order-traversal.md","premium":false},"grind":{"order":31,"link":"grind75/31-binary-tree-level-order-traversal.md","week":3}},{"title":"Serialize and Deserialize Binary Tree","slug":"serialize-and-deserialize-binary-tree","category":"Tree","blind":{"order":65,"link":"blind75/65-serialize-and-deserialize-binary-tree.md","premium":false},"grind":{"order":68,"link":"grind75/68-serialize-and-deserialize-binary-tree.md","week":8}},{"title":"Construct Binary Tree from Preorder and Inorder Traversal","slug":"construct-binary-tree-from-preorder-and-inorder-traversal","category":"Tree","blind":{"order":67,"link":"blind75/67-construct-binary-tree-from-preorder-and-inorder-traversal.md","premium":false},"grind":{"order":58,"link":"grind75/58-construct-binary-tree-from-preorder-and-inorder-traversal.md","week":6}},{"title":"Validate Binary Search Tree","slug":"validate-binary-search-tree","category":"Tree","blind":{"order":68,"link":"blind75/68-validate-binary-search-tree.md","premium":false},"grind":{"order":39,"link":"grind75/39-validate-binary-search-tree.md","week":4}},{"title":"Kth Smallest Element in a BST","slug":"kth-smallest-element-in-a-bst","category":"Tree","blind":{"order":69,"link":"blind75/69-kth-smallest-element-in-a-bst.md","premium":false},"grind":{"order":66,"link":"grind75/66-kth-smallest-element-in-a-bst.md","week":8}},{"title":"Lowest Common Ancestor of a Binary Search Tree","slug":"lowest-common-ancestor-of-a-binary-search-tree","category":"Tree","blind":{"order":70,"link":"blind75/70-lowest-common-ancestor-of-a-binary-search-tree.md","premium":false},"grind":{"order":10,"link":"grind75/10-lowest-common-ancestor-of-a-binary-search-tree.md","week":1}},{"title":"Implement Trie (Prefix Tree)","slug":"implement-trie-prefix-tree","category":"Tree","blind":{"order":71,"link":"blind75/71-implement-trie-prefix-tree.md","premium":false},"grind":{"order":35,"link":"grind75/35-implement-trie-prefix-tree.md","week":4}},{"title":"Find Median from Data Stream","slug":"find-median-from-data-stream","category":"Heap","blind":{"order":75,"link":"blind75/75-find-median-from-data-stream.md","premium":false},"grind":{"order":70,"link":"grind75/70-find-median-from-data-stream.md","week":8}},{"title":"Maximum Product Subarray","slug":"maximum-product-subarray","category":"Array","blind":{"order":6,"link":"blind75/06-maximum-product-subarray.md","premium":false},"grind":null},{"title":"Find Minimum in Rotated Sorted Array","slug":"find-minimum-in-rotated-sorted-array","category":"Array","blind":{"order":7,"link":"blind75/07-find-minimum-in-rotated-sorted-array.md","premium":false},"grind":null},{"title":"Sum of Two Integers","slug":"sum-of-two-integers","category":"Binary","blind":{"order":11,"link":"blind75/11-sum-of-two-integers.md","premium":false},"grind":null},{"title":"Number of 1 Bits","slug":"number-of-1-bits","category":"Binary","blind":{"order":12,"link":"blind75/12-number-of-1-bits.md","premium":false},"grind":null},{"title":"Counting Bits","slug":"counting-bits","category":"Binary","blind":{"order":13,"link":"blind75/13-counting-bits.md","premium":false},"grind":null},{"title":"Missing Number","slug":"missing-number","category":"Binary","blind":{"order":14,"link":"blind75/14-missing-number.md","premium":false},"grind":null},{"title":"Reverse Bits","slug":"reverse-bits","category":"Binary","blind":{"order":15,"link":"blind75/15-reverse-bits.md","premium":false},"grind":null},{"title":"Longest Increasing Subsequence","slug":"longest-increasing-subsequence","category":"Dynamic Programming","blind":{"order":18,"link":"blind75/18-longest-increasing-subsequence.md","premium":false},"grind":null},{"title":"Longest Common Subsequence","slug":"longest-common-subsequence","category":"Dynamic Programming","blind":{"order":19,"link":"blind75/19-longest-common-subsequence.md","premium":false},"grind":null},{"title":"House Robber","slug":"house-robber","category":"Dynamic Programming","blind":{"order":22,"link":"blind75/22-house-robber.md","premium":false},"grind":null},{"title":"House Robber II","slug":"house-robber-ii","category":"Dynamic Programming","blind":{"order":23,"link":"blind75/23-house-robber-ii.md","premium":false},"grind":null},{"title":"Decode Ways","slug":"decode-ways","category":"Dynamic Programming","blind":{"order":24,"link":"blind75/24-decode-ways.md","premium":false},"grind":null},{"title":"Jump Game","slug":"jump-game","category":"Dynamic Programming","blind":{"order":26,"link":"blind75/26-jump-game.md","premium":false},"grind":null},{"title":"Pacific Atlantic Water Flow","slug":"pacific-atlantic-water-flow","category":"Graph","blind":{"order":29,"link":"blind75/29-pacific-atlantic-water-flow.md","premium":false},"grind":null},{"title":"Longest Consecutive Sequence","slug":"longest-consecutive-sequence","category":"Graph","blind":{"order":31,"link":"blind75/31-longest-consecutive-sequence.md","premium":false},"grind":null},{"title":"Alien Dictionary","slug":"alien-dictionary","category":"Graph","blind":{"order":32,"link":"blind75/32-alien-dictionary.md","premium":true},"grind":null},{"title":"Graph Valid Tree","slug":"graph-valid-tree","category":"Graph","blind":{"order":33,"link":"blind75/33-graph-valid-tree.md","premium":true},"grind":null},{"title":"Number of Connected Components in an Undirected Graph","slug":"number-of-connected-components-in-an-undirected-graph","category":"Graph","blind":{"order":34,"link":"blind75/34-number-of-connected-components-in-an-undirected-graph.md","premium":true},"grind":null},{"title":"Non-overlapping Intervals","slug":"non-overlapping-intervals","category":"Interval","blind":{"order":37,"link":"blind75/37-non-overlapping-intervals.md","premium":false},"grind":null},{"title":"Meeting Rooms","slug":"meeting-rooms","category":"Interval","blind":{"order":38,"link":"blind75/38-meeting-rooms.md","premium":true},"grind":null},{"title":"Meeting Rooms II","slug":"meeting-rooms-ii","category":"Interval","blind":{"order":39,"link":"blind75/39-meeting-rooms-ii.md","premium":true},"grind":null},{"title":"Remove Nth Node From End of List","slug":"remove-nth-node-from-end-of-list","category":"Linked List","blind":{"order":44,"link":"blind75/44-remove-nth-node-from-end-of-list.md","premium":false},"grind":null},{"title":"Reorder List","slug":"reorder-list","category":"Linked List","blind":{"order":45,"link":"blind75/45-reorder-list.md","premium":false},"grind":null},{"title":"Set Matrix Zeroes","slug":"set-matrix-zeroes","category":"Matrix","blind":{"order":46,"link":"blind75/46-set-matrix-zeroes.md","premium":false},"grind":null},{"title":"Rotate Image","slug":"rotate-image","category":"Matrix","blind":{"order":48,"link":"blind75/48-rotate-image.md","premium":false},"grind":null},{"title":"Longest Repeating Character Replacement","slug":"longest-repeating-character-replacement","category":"String","blind":{"order":51,"link":"blind75/51-longest-repeating-character-replacement.md","premium":false},"grind":null},{"title":"Group Anagrams","slug":"group-anagrams","category":"String","blind":{"order":54,"link":"blind75/54-group-anagrams.md","premium":false},"grind":null},{"title":"Palindromic Substrings","slug":"palindromic-substrings","category":"String","blind":{"order":58,"link":"blind75/58-palindromic-substrings.md","premium":false},"grind":null},{"title":"Encode and Decode Strings","slug":"encode-and-decode-strings","category":"String","blind":{"order":59,"link":"blind75/59-encode-and-decode-strings.md","premium":true},"grind":null},{"title":"Same Tree","slug":"same-tree","category":"Tree","blind":{"order":61,"link":"blind75/61-same-tree.md","premium":false},"grind":null},{"title":"Binary Tree Maximum Path Sum","slug":"binary-tree-maximum-path-sum","category":"Tree","blind":{"order":63,"link":"blind75/63-binary-tree-maximum-path-sum.md","premium":false},"grind":null},{"title":"Subtree of Another Tree","slug":"subtree-of-another-tree","category":"Tree","blind":{"order":66,"link":"blind75/66-subtree-of-another-tree.md","premium":false},"grind":null},{"title":"Design Add and Search Words Data Structure","slug":"design-add-and-search-words-data-structure","category":"Tree","blind":{"order":72,"link":"blind75/72-design-add-and-search-words-data-structure.md","premium":false},"grind":null},{"title":"Word Search II","slug":"word-search-ii","category":"Tree","blind":{"order":73,"link":"blind75/73-word-search-ii.md","premium":false},"grind":null},{"title":"Top K Frequent Elements","slug":"top-k-frequent-elements","category":"Heap","blind":{"order":74,"link":"blind75/74-top-k-frequent-elements.md","premium":false},"grind":null},{"title":"Binary Search","slug":"binary-search","category":"Binary Search","blind":null,"grind":{"order":8,"link":"grind75/08-binary-search.md","week":1}},{"title":"Flood Fill","slug":"flood-fill","category":"Graph","blind":null,"grind":{"order":9,"link":"grind75/09-flood-fill.md","week":1}},{"title":"Balanced Binary Tree","slug":"balanced-binary-tree","category":"Binary Tree","blind":null,"grind":{"order":11,"link":"grind75/11-balanced-binary-tree.md","week":1}},{"title":"Implement Queue using Stacks","slug":"implement-queue-using-stacks","category":"Stack","blind":null,"grind":{"order":13,"link":"grind75/13-implement-queue-using-stacks.md","week":1}},{"title":"First Bad Version","slug":"first-bad-version","category":"Binary Search","blind":null,"grind":{"order":14,"link":"grind75/14-first-bad-version.md","week":2}},{"title":"Ransom Note","slug":"ransom-note","category":"Hash Table","blind":null,"grind":{"order":15,"link":"grind75/15-ransom-note.md","week":2}},{"title":"Longest Palindrome","slug":"longest-palindrome","category":"String","blind":null,"grind":{"order":17,"link":"grind75/17-longest-palindrome.md","week":2}},{"title":"Majority Element","slug":"majority-element","category":"Array","blind":null,"grind":{"order":19,"link":"grind75/19-majority-element.md","week":2}},{"title":"Add Binary","slug":"add-binary","category":"Binary","blind":null,"grind":{"order":20,"link":"grind75/20-add-binary.md","week":2}},{"title":"Diameter of Binary Tree","slug":"diameter-of-binary-tree","category":"Binary Tree","blind":null,"grind":{"order":21,"link":"grind75/21-diameter-of-binary-tree.md","week":2}},{"title":"Middle of the Linked List","slug":"middle-of-the-linked-list","category":"Linked List","blind":null,"grind":{"order":22,"link":"grind75/22-middle-of-the-linked-list.md","week":2}},{"title":"01 Matrix","slug":"01-matrix","category":"Graph","blind":null,"grind":{"order":27,"link":"grind75/27-01-matrix.md","week":3}},{"title":"K Closest Points to Origin","slug":"k-closest-points-to-origin","category":"Heap","blind":null,"grind":{"order":28,"link":"grind75/28-k-closest-points-to-origin.md","week":3}},{"title":"Evaluate Reverse Polish Notation","slug":"evaluate-reverse-polish-notation","category":"Stack","blind":null,"grind":{"order":33,"link":"grind75/33-evaluate-reverse-polish-notation.md","week":3}},{"title":"Min Stack","slug":"min-stack","category":"Stack","blind":null,"grind":{"order":38,"link":"grind75/38-min-stack.md","week":4}},{"title":"Rotting Oranges","slug":"rotting-oranges","category":"Graph","blind":null,"grind":{"order":41,"link":"grind75/41-rotting-oranges.md","week":4}},{"title":"Permutations","slug":"permutations","category":"Recursion","blind":null,"grind":{"order":44,"link":"grind75/44-permutations.md","week":5}},{"title":"Lowest Common Ancestor of a Binary Tree","slug":"lowest-common-ancestor-of-a-binary-tree","category":"Binary Tree","blind":null,"grind":{"order":46,"link":"grind75/46-lowest-common-ancestor-of-a-binary-tree.md","week":5}},{"title":"Time Based Key-Value Store","slug":"time-based-key-value-store","category":"Binary Search","blind":null,"grind":{"order":47,"link":"grind75/47-time-based-key-value-store.md","week":5}},{"title":"Accounts Merge","slug":"accounts-merge","category":"Graph","blind":null,"grind":{"order":48,"link":"grind75/48-accounts-merge.md","week":5}},{"title":"Sort Colors","slug":"sort-colors","category":"Array","blind":null,"grind":{"order":49,"link":"grind75/49-sort-colors.md","week":5}},{"title":"Partition Equal Subset Sum","slug":"partition-equal-subset-sum","category":"Dynamic Programming","blind":null,"grind":{"order":51,"link":"grind75/51-partition-equal-subset-sum.md","week":6}},{"title":"String to Integer (atoi)","slug":"string-to-integer-atoi","category":"String","blind":null,"grind":{"order":52,"link":"grind75/52-string-to-integer-atoi.md","week":6}},{"title":"Subsets","slug":"subsets","category":"Recursion","blind":null,"grind":{"order":54,"link":"grind75/54-subsets.md","week":6}},{"title":"Binary Tree Right Side View","slug":"binary-tree-right-side-view","category":"Binary Tree","blind":null,"grind":{"order":55,"link":"grind75/55-binary-tree-right-side-view.md","week":6}},{"title":"Letter Combinations of a Phone Number","slug":"letter-combinations-of-a-phone-number","category":"Recursion","blind":null,"grind":{"order":60,"link":"grind75/60-letter-combinations-of-a-phone-number.md","week":7}},{"title":"Find All Anagrams in a String","slug":"find-all-anagrams-in-a-string","category":"String","blind":null,"grind":{"order":62,"link":"grind75/62-find-all-anagrams-in-a-string.md","week":7}},{"title":"Minimum Height Trees","slug":"minimum-height-trees","category":"Graph","blind":null,"grind":{"order":63,"link":"grind75/63-minimum-height-trees.md","week":7}},{"title":"Task Scheduler","slug":"task-scheduler","category":"Heap","blind":null,"grind":{"order":64,"link":"grind75/64-task-scheduler.md","week":7}},{"title":"LRU Cache","slug":"lru-cache","category":"Linked List","blind":null,"grind":{"order":65,"link":"grind75/65-lru-cache.md","week":7}},{"title":"Trapping Rain Water","slug":"trapping-rain-water","category":"Stack","blind":null,"grind":{"order":69,"link":"grind75/69-trapping-rain-water.md","week":8}},{"title":"Word Ladder","slug":"word-ladder","category":"Graph","blind":null,"grind":{"order":71,"link":"grind75/71-word-ladder.md","week":8}},{"title":"Basic Calculator","slug":"basic-calculator","category":"Stack","blind":null,"grind":{"order":72,"link":"grind75/72-basic-calculator.md","week":8}},{"title":"Maximum Profit in Job Scheduling","slug":"maximum-profit-in-job-scheduling","category":"Binary Search","blind":null,"grind":{"order":73,"link":"grind75/73-maximum-profit-in-job-scheduling.md","week":8}},{"title":"Largest Rectangle in Histogram","slug":"largest-rectangle-in-histogram","category":"Stack","blind":null,"grind":{"order":75,"link":"grind75/75-largest-rectangle-in-histogram.md","week":8}}];
+const CATEGORIES = ["Array", "Binary", "Binary Search", "Binary Tree", "Dynamic Programming", "Graph", "Hash Table", "Heap", "Interval", "Linked List", "Matrix", "Recursion", "Stack", "String", "Tree"];
+
+const catSelect = document.getElementById('categoryFilter');
+for (const c of CATEGORIES) {
+  const opt = document.createElement('option');
+  opt.value = c;
+  opt.textContent = c;
+  catSelect.appendChild(opt);
+}
+
+let sortKey = 'blindOrder';
+let sortDir = 1;
+
+function rowSortValue(r, key) {
+  if (key === 'title') return r.title.toLowerCase();
+  if (key === 'category') return r.category.toLowerCase();
+  if (key === 'blindOrder') return r.blind ? r.blind.order : 9999;
+  if (key === 'grindOrder') return r.grind ? r.grind.order : 9999;
+  return '';
+}
+
+function render() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const listFilter = document.getElementById('listFilter').value;
+  const catFilter = catSelect.value;
+
+  let filtered = ROWS.filter(r => {
+    if (q && !r.title.toLowerCase().includes(q)) return false;
+    if (catFilter !== 'all' && r.category !== catFilter) return false;
+    if (listFilter === 'both' && !(r.blind && r.grind)) return false;
+    if (listFilter === 'blind' && !(r.blind && !r.grind)) return false;
+    if (listFilter === 'grind' && !(r.grind && !r.blind)) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    const av = rowSortValue(a, sortKey), bv = rowSortValue(b, sortKey);
+    if (av < bv) return -1 * sortDir;
+    if (av > bv) return 1 * sortDir;
+    return 0;
+  });
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  for (const r of filtered) {
+    const tr = document.createElement('tr');
+
+    const tdTitle = document.createElement('td');
+    tdTitle.textContent = r.title;
+    tr.appendChild(tdTitle);
+
+    const tdCat = document.createElement('td');
+    tdCat.className = 'cat';
+    tdCat.textContent = r.category;
+    tr.appendChild(tdCat);
+
+    const tdBlind = document.createElement('td');
+    if (r.blind) {
+      const a = document.createElement('a');
+      a.className = 'chip blind';
+      a.href = r.blind.link;
+      a.textContent = '#' + r.blind.order;
+      if (r.blind.premium) {
+        a.title = 'LeetCode Premium-gated problem';
+        const star = document.createElement('span');
+        star.className = 'premium';
+        star.textContent = '\u{1F512}';
+        a.appendChild(star);
+      }
+      tdBlind.appendChild(a);
+    } else {
+      tdBlind.innerHTML = '<span class="dash">&mdash;</span>';
+    }
+    tr.appendChild(tdBlind);
+
+    const tdGrind = document.createElement('td');
+    if (r.grind) {
+      const a = document.createElement('a');
+      a.className = 'chip grind';
+      a.href = r.grind.link;
+      a.textContent = '#' + r.grind.order;
+      a.title = 'Week ' + r.grind.week;
+      tdGrind.appendChild(a);
+    } else {
+      tdGrind.innerHTML = '<span class="dash">&mdash;</span>';
+    }
+    tr.appendChild(tdGrind);
+
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('count').textContent =
+    `Showing ${filtered.length} of ${ROWS.length} problems`;
+  document.getElementById('empty').style.display = filtered.length ? 'none' : 'block';
+  document.getElementById('table').style.display = filtered.length ? 'table' : 'none';
+
+  for (const th of document.querySelectorAll('thead th')) {
+    const arrow = th.querySelector('.arrow');
+    if (th.dataset.key === sortKey) {
+      arrow.textContent = sortDir === 1 ? '\u25B2' : '\u25BC';
+    } else {
+      arrow.textContent = '';
+    }
+  }
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('listFilter').addEventListener('change', render);
+document.getElementById('categoryFilter').addEventListener('change', render);
+for (const th of document.querySelectorAll('thead th')) {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (sortKey === key) {
+      sortDir *= -1;
+    } else {
+      sortKey = key;
+      sortDir = 1;
+    }
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
